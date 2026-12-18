@@ -42,21 +42,21 @@
             transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .gallery-card:hover .gallery-card-img {
-            transform: scale(1.04);
+            transform: scale(1.03);
         }
         /* 모달 페이드 애니메이션 */
         .modal-overlay {
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.35s ease;
+            transition: opacity 0.3s ease;
         }
         .modal-overlay.active {
             opacity: 1;
             pointer-events: auto;
         }
         .modal-content {
-            transform: translateY(16px);
-            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translateY(14px);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .modal-overlay.active .modal-content {
             transform: translateY(0);
@@ -79,6 +79,19 @@
         .filter-btn:hover::after {
             width: 100%;
         }
+        /* 상세 페이지 썸네일 활성 테두리 */
+        .thumb-btn {
+            border: 1.5px solid transparent;
+            opacity: 0.65;
+            transition: all 0.25s ease;
+        }
+        .thumb-btn:hover {
+            opacity: 1;
+        }
+        .thumb-btn.active {
+            border-color: #1A1A1A;
+            opacity: 1;
+        }
         /* 스크롤바 커스텀 */
         ::-webkit-scrollbar {
             width: 6px;
@@ -93,156 +106,294 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #9E9A92;
         }
+        /* 인쇄용 스타일 */
+        @media print {
+            header, footer, #related-section, #guide-float-btn, #detail-back-bar, #detail-action-buttons, #main-view {
+                display: none !important;
+            }
+            #detail-view {
+                display: block !important;
+            }
+            body {
+                background: #fff !important;
+            }
+        }
     </style>
 </head>
 <body class="font-sans antialiased bg-cream text-charcoal selection:bg-charcoal selection:text-cream">
 
-    <!-- 1. 상단 네비게이션 바 (Sticky Header) -->
+    <!-- 1. 상단 네비게이션 바 (Sticky Header - Drew Pritchard 스타일: 좌측 로고, 우측 메뉴) -->
     <header class="sticky top-0 z-40 w-full bg-cream/95 backdrop-blur-sm border-b border-borderline transition-all duration-300">
         <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 h-20 flex items-center justify-between">
-            <!-- 좌측 링크 (데스크톱) -->
-            <nav class="hidden lg:flex items-center space-x-8 text-[13px] tracking-widest uppercase">
-                <a href="#collection" onclick="setFilter('전체')" class="text-charcoal/80 hover:text-charcoal transition-colors">신규 입고</a>
-                <a href="#collection" onclick="setFilter('전체')" class="text-charcoal/80 hover:text-charcoal transition-colors">전체 소장품</a>
-                <a href="#categories" class="text-charcoal/80 hover:text-charcoal transition-colors">카테고리</a>
-            </nav>
-
-            <!-- 모바일 메뉴 버튼 -->
-            <button id="mobile-menu-btn" class="lg:hidden p-2 -ml-2 text-charcoal hover:opacity-70 transition-opacity" aria-label="메뉴 열기">
-                <i data-lucide="menu" class="w-5 h-5"></i>
-            </button>
-
-            <!-- 중앙 미니멀 브랜드 로고 -->
-            <a href="#" class="flex flex-col items-center text-center group">
-                <span class="font-serif text-lg sm:text-2xl tracking-[0.18em] font-medium text-charcoal">아카이브 컬렉션</span>
-                <span class="text-[9px] sm:text-[10px] tracking-[0.35em] text-muted uppercase mt-0.5">Antique Gallery</span>
+            <!-- 좌측 브랜드 로고 -->
+            <a href="#" onclick="event.preventDefault(); showHomeView(true);" class="flex flex-col group">
+                <span class="font-serif text-xl sm:text-2xl tracking-[0.16em] font-medium text-charcoal uppercase">아카이브 컬렉션</span>
+                <span class="text-[9px] sm:text-[10px] tracking-[0.32em] text-muted uppercase mt-0.5">Antique Gallery</span>
             </a>
 
-            <!-- 우측 링크 및 검색 -->
-            <div class="flex items-center space-x-5 lg:space-x-8 text-[13px] tracking-widest uppercase">
-                <a href="#about" class="hidden lg:inline-block text-charcoal/80 hover:text-charcoal transition-colors">컬렉터 소개</a>
-                <button onclick="openInquiryModal()" class="hidden lg:inline-block text-charcoal/80 hover:text-charcoal transition-colors">문의하기</button>
-                <button onclick="openSearchModal()" class="p-2 -mr-2 text-charcoal/80 hover:text-charcoal transition-colors" aria-label="검색">
-                    <i data-lucide="search" class="w-4 h-4 sm:w-[18px] sm:h-[18px]"></i>
-                </button>
+            <!-- 우측 네비게이션 링크 (데스크톱) -->
+            <div class="flex items-center space-x-6 lg:space-x-8 text-[13px] tracking-widest">
+                <nav class="hidden lg:flex items-center space-x-8 uppercase">
+                    <a href="#collection" onclick="event.preventDefault(); navigateToSection('collection', '전체');" class="text-charcoal/80 hover:text-charcoal transition-colors">소장품 (Catalogue)</a>
+                    <a href="#collection" onclick="event.preventDefault(); navigateToSection('collection', '전체');" class="text-charcoal/80 hover:text-charcoal transition-colors">신규 입고</a>
+                    <a href="#about" onclick="event.preventDefault(); navigateToSection('about');" class="text-charcoal/80 hover:text-charcoal transition-colors">소개 (About)</a>
+                </nav>
+                
+                <div class="flex items-center space-x-4">
+                    <button onclick="openSavedModal()" class="relative p-1.5 text-charcoal/80 hover:text-charcoal transition-colors" aria-label="관심 목록">
+                        <i data-lucide="bookmark" class="w-4 h-4 sm:w-[18px] sm:h-[18px]"></i>
+                        <span id="saved-count-badge" class="hidden absolute -top-1 -right-1.5 w-4 h-4 bg-charcoal text-cream text-[9px] rounded-full flex items-center justify-center font-medium">0</span>
+                    </button>
+                    <button onclick="openSearchModal()" class="p-1.5 text-charcoal/80 hover:text-charcoal transition-colors" aria-label="검색">
+                        <i data-lucide="search" class="w-4 h-4 sm:w-[18px] sm:h-[18px]"></i>
+                    </button>
+                    <button id="mobile-menu-btn" class="lg:hidden p-1.5 -mr-1.5 text-charcoal hover:opacity-70 transition-opacity" aria-label="메뉴 열기">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
             </div>
         </div>
 
         <!-- 모바일 드롭다운 메뉴 -->
         <div id="mobile-menu" class="hidden lg:hidden bg-cream border-b border-borderline px-6 py-6 space-y-4 text-sm tracking-widest">
-            <a href="#collection" onclick="toggleMobileMenu(); setFilter('전체');" class="block py-1 text-charcoal/80 hover:text-charcoal">신규 입고</a>
-            <a href="#collection" onclick="toggleMobileMenu(); setFilter('전체');" class="block py-1 text-charcoal/80 hover:text-charcoal">전체 소장품</a>
-            <a href="#categories" onclick="toggleMobileMenu();" class="block py-1 text-charcoal/80 hover:text-charcoal">카테고리</a>
-            <a href="#about" onclick="toggleMobileMenu();" class="block py-1 text-charcoal/80 hover:text-charcoal">컬렉터 소개</a>
+            <a href="#collection" onclick="toggleMobileMenu(); navigateToSection('collection', '전체');" class="block py-1 text-charcoal/80 hover:text-charcoal">소장품 (Catalogue)</a>
+            <a href="#collection" onclick="toggleMobileMenu(); navigateToSection('collection', '전체');" class="block py-1 text-charcoal/80 hover:text-charcoal">신규 입고</a>
+            <a href="#about" onclick="toggleMobileMenu(); navigateToSection('about');" class="block py-1 text-charcoal/80 hover:text-charcoal">소개 (About)</a>
             <button onclick="toggleMobileMenu(); openInquiryModal();" class="block py-1 text-charcoal/80 hover:text-charcoal w-full text-left">문의하기</button>
         </div>
     </header>
 
-    <!-- 2. 히어로 섹션 (Hero Banner) -->
-    <section class="relative w-full h-[78vh] min-h-[520px] max-h-[860px] overflow-hidden bg-[#262421]">
-        <img 
-            src="https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=2000&q=80" 
-            onerror="this.src='https://placehold.co/1920x1080/2C2A27/FAF9F6?text=ANTIQUE+GALLERY'"
-            alt="대표 앤틱 컬렉션 공간" 
-            class="w-full h-full object-cover object-center opacity-80"
-        >
-        <!-- 은은한 그라데이션 오버레이 -->
-        <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/25 to-black/15"></div>
-        
-        <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
-            <p class="text-[11px] sm:text-xs tracking-[0.35em] text-cream/85 uppercase mb-4">Curated Historical Objects & Furniture</p>
-            <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl text-cream font-normal leading-tight tracking-wide max-w-3xl mb-8">
-                시간이 빚어낸 고요한 미학,<br class="hidden sm:inline"> 시대를 건너온 소장품의 기록
-            </h1>
-            <a href="#collection" class="inline-flex items-center justify-center px-9 py-3.5 border border-cream/80 text-cream text-xs tracking-[0.25em] uppercase hover:bg-cream hover:text-charcoal transition-all duration-300">
-                소장품 보기
-            </a>
-        </div>
-    </section>
-
-    <!-- 3. 카테고리 필터 바 -->
-    <section id="categories" class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-16 sm:pt-20 pb-8">
-        <div class="flex flex-col md:flex-row md:items-end justify-between border-b border-borderline pb-6 gap-6">
-            <div>
-                <p class="text-[11px] tracking-[0.3em] text-muted uppercase mb-2">The Archive</p>
-                <h2 class="font-serif text-2xl sm:text-3xl font-normal text-charcoal">선별된 소장품</h2>
+    <!-- ========================================== -->
+    <!-- [메인 뷰] 히어로 + 갤러리 그리드 + 컬렉터 소개 -->
+    <!-- ========================================== -->
+    <div id="main-view">
+        <!-- 히어로 섹션 -->
+        <section class="relative w-full h-[74vh] min-h-[480px] max-h-[820px] overflow-hidden bg-[#262421]">
+            <img 
+                src="https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=2000&q=80" 
+                onerror="this.src='https://placehold.co/1920x1080/2C2A27/FAF9F6?text=ANTIQUE+GALLERY'"
+                alt="대표 앤틱 컬렉션 공간" 
+                class="w-full h-full object-cover object-center opacity-80"
+            >
+            <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/25 to-black/15"></div>
+            
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+                <p class="text-[11px] sm:text-xs tracking-[0.35em] text-cream/85 uppercase mb-4">Curated Historical Objects & Furniture</p>
+                <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl text-cream font-normal leading-tight tracking-wide max-w-3xl mb-8">
+                    시간이 빚어낸 고요한 미학,<br class="hidden sm:inline"> 시대를 건너온 소장품의 기록
+                </h1>
+                <a href="#collection" class="inline-flex items-center justify-center px-9 py-3.5 border border-cream/80 text-cream text-xs tracking-[0.25em] uppercase hover:bg-cream hover:text-charcoal transition-all duration-300">
+                    소장품 보기
+                </a>
             </div>
+        </section>
 
-            <!-- 가로 텍스트 필터 탭 -->
-            <div class="flex items-center space-x-6 sm:space-x-8 overflow-x-auto pb-1 no-scrollbar" id="filter-tabs">
-                <button data-category="전체" class="filter-btn active text-xs sm:text-sm tracking-widest text-charcoal whitespace-nowrap py-1 transition-colors">전체</button>
-                <button data-category="가구" class="filter-btn text-xs sm:text-sm tracking-widest text-muted hover:text-charcoal whitespace-nowrap py-1 transition-colors">가구</button>
-                <button data-category="조명" class="filter-btn text-xs sm:text-sm tracking-widest text-muted hover:text-charcoal whitespace-nowrap py-1 transition-colors">조명</button>
-                <button data-category="시계" class="filter-btn text-xs sm:text-sm tracking-widest text-muted hover:text-charcoal whitespace-nowrap py-1 transition-colors">시계</button>
-                <button data-category="예술품" class="filter-btn text-xs sm:text-sm tracking-widest text-muted hover:text-charcoal whitespace-nowrap py-1 transition-colors">예술품</button>
-                <button data-category="오브제" class="filter-btn text-xs sm:text-sm tracking-widest text-muted hover:text-charcoal whitespace-nowrap py-1 transition-colors">오브제</button>
-            </div>
-        </div>
-    </section>
-
-    <!-- 4. 앤틱 갤러리 그리드 (3열 / 태블릿 2열 / 모바일 1열) -->
-    <main id="collection" class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pb-24">
-        <div id="gallery-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">
-            <!-- JavaScript로 9개 소장품 카드가 렌더링됩니다. -->
-        </div>
-        <div id="empty-state" class="hidden py-24 text-center">
-            <p class="font-serif text-xl text-muted">해당 조건에 맞는 소장품이 없습니다.</p>
-            <button onclick="setFilter('전체')" class="mt-4 text-xs tracking-widest uppercase border-b border-charcoal pb-1">전체 소장품 보기</button>
-        </div>
-    </main>
-
-    <!-- 6. 컬렉터 소개 (About Section) -->
-    <section id="about" class="bg-sand border-y border-borderline">
-        <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-20 sm:py-28">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-                <!-- 좌측 이미지 영역 -->
-                <div class="lg:col-span-6 overflow-hidden">
-                    <div class="aspect-[4/5] sm:aspect-[4/3] lg:aspect-[4/5] w-full overflow-hidden bg-[#E5E2DC]">
-                        <img 
-                            src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80" 
-                            onerror="this.src='https://placehold.co/800x1000/E5E2DC/1A1A1A?text=COLLECTOR+ARCHIVE'"
-                            alt="컬렉터의 작업 공간과 앤틱 가구" 
-                            class="w-full h-full object-cover"
-                        >
-                    </div>
+        <!-- 카테고리 필터 바 -->
+        <section id="categories" class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-16 sm:pt-20 pb-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between border-b border-borderline pb-6 gap-6">
+                <div>
+                    <p class="text-[11px] tracking-[0.3em] text-muted uppercase mb-2">The Archive</p>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-normal text-charcoal">선별된 소장품</h2>
                 </div>
 
-                <!-- 우측 철학 및 소개 -->
-                <div class="lg:col-span-6 lg:pl-8 max-w-xl">
-                    <p class="text-[11px] tracking-[0.35em] text-muted uppercase mb-4">The Collector's Note</p>
-                    <h2 class="font-serif text-3xl sm:text-4xl font-normal text-charcoal leading-snug mb-6">
-                        오래된 것들이 지닌<br>대체 불가능한 품격에 대하여
-                    </h2>
-                    <div class="space-y-5 text-[15px] text-charcoal/80 leading-relaxed font-light">
-                        <p>
-                            아카이브 컬렉션은 수십 년간 유럽과 동양 각지를 직접 발로 뛰며 수집한 19세기~20세기 중반의 고가구, 조명, 시계 및 예술 오브제를 기록하는 개인 아카이브이자 프라이빗 갤러리입니다.
-                        </p>
-                        <p>
-                            우리는 단순히 오래된 물건을 모으지 않습니다. 제작 당시 장인의 숨결과 세월이 남긴 자연스러운 파티나(Patina), 그리고 현대의 공간 속에서도 묵직한 중심을 잡아주는 조형미를 지닌 작품만을 선별합니다.
-                        </p>
-                        <p>
-                            모든 소장품은 고유한 이력을 바탕으로 세심하게 보존 관리되며, 새로운 주인과의 만남을 기다리고 있습니다.
-                        </p>
-                    </div>
-                    <div class="mt-10 pt-8 border-t border-charcoal/15 flex items-center justify-between">
-                        <div>
-                            <p class="font-serif text-lg text-charcoal">김 현 수</p>
-                            <p class="text-xs tracking-widest text-muted mt-0.5 uppercase">Founder & Chief Collector</p>
+                <!-- 가로 텍스트 필터 탭 -->
+                <div class="flex items-center space-x-6 sm:space-x-8 overflow-x-auto pb-1" id="filter-tabs">
+                    <button data-category="전체" class="filter-btn active text-xs sm:text-sm tracking-widest text-charcoal whitespace-nowrap py-1 transition-colors">전체</button>
+                    <button data-category="가구" class="filter-btn text-xs sm:text-sm tracking-widest text-muted hover:text-charcoal whitespace-nowrap py-1 transition-colors">가구</button>
+                    <button data-category="조명" class="filter-btn text-xs sm:text-sm tracking-widest text-muted hover:text-charcoal whitespace-nowrap py-1 transition-colors">조명</button>
+                    <button data-category="시계" class="filter-btn text-xs sm:text-sm tracking-widest text-muted hover:text-charcoal whitespace-nowrap py-1 transition-colors">시계</button>
+                    <button data-category="예술품" class="filter-btn text-xs sm:text-sm tracking-widest text-muted hover:text-charcoal whitespace-nowrap py-1 transition-colors">예술품</button>
+                    <button data-category="오브제" class="filter-btn text-xs sm:text-sm tracking-widest text-muted hover:text-charcoal whitespace-nowrap py-1 transition-colors">오브제</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 앤틱 갤러리 그리드 (Drew Pritchard 느낌의 넓고 시원한 이미지 중심 카드) -->
+        <main id="collection" class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pb-24">
+            <div id="gallery-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">
+                <!-- JavaScript로 렌더링됩니다. -->
+            </div>
+            <div id="empty-state" class="hidden py-24 text-center">
+                <p class="font-serif text-xl text-muted">해당 조건에 맞는 소장품이 없습니다.</p>
+                <button onclick="setFilter('전체')" class="mt-4 text-xs tracking-widest uppercase border-b border-charcoal pb-1">전체 소장품 보기</button>
+            </div>
+        </main>
+
+        <!-- 컬렉터 소개 (About Section) -->
+        <section id="about" class="bg-sand border-y border-borderline">
+            <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-20 sm:py-28">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                    <div class="lg:col-span-6 overflow-hidden">
+                        <div class="aspect-[4/5] sm:aspect-[4/3] lg:aspect-[4/5] w-full overflow-hidden bg-[#E5E2DC]">
+                            <img 
+                                src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80" 
+                                onerror="this.src='https://placehold.co/800x1000/E5E2DC/1A1A1A?text=COLLECTOR+ARCHIVE'"
+                                alt="컬렉터의 작업 공간과 앤틱 가구" 
+                                class="w-full h-full object-cover"
+                            >
                         </div>
-                        <button onclick="openInquiryModal()" class="text-xs tracking-[0.2em] uppercase border-b border-charcoal pb-1 hover:opacity-70 transition-opacity">
-                            방문 예약 문의
-                        </button>
+                    </div>
+
+                    <div class="lg:col-span-6 lg:pl-8 max-w-xl">
+                        <p class="text-[11px] tracking-[0.35em] text-muted uppercase mb-4">The Collector's Note</p>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-normal text-charcoal leading-snug mb-6">
+                            오래된 것들이 지닌<br>대체 불가능한 품격에 대하여
+                        </h2>
+                        <div class="space-y-5 text-[15px] text-charcoal/80 leading-relaxed font-light">
+                            <p>
+                                아카이브 컬렉션은 수십 년간 유럽과 동양 각지를 직접 발로 뛰며 수집한 19세기~20세기 중반의 고가구, 조명, 시계 및 예술 오브제를 기록하는 개인 아카이브이자 프라이빗 갤러리입니다.
+                            </p>
+                            <p>
+                                우리는 단순히 오래된 물건을 모으지 않습니다. 제작 당시 장인의 숨결과 세월이 남긴 자연스러운 파티나(Patina), 그리고 현대의 공간 속에서도 묵직한 중심을 잡아주는 조형미를 지닌 작품만을 선별합니다.
+                            </p>
+                            <p>
+                                모든 소장품은 고유한 이력을 바탕으로 세심하게 보존 관리되며, 새로운 주인과의 만남을 기다리고 있습니다.
+                            </p>
+                        </div>
+                        <div class="mt-10 pt-8 border-t border-charcoal/15 flex items-center justify-between">
+                            <div>
+                                <p class="font-serif text-lg text-charcoal">김 현 수</p>
+                                <p class="text-xs tracking-widest text-muted mt-0.5 uppercase">Founder & Chief Collector</p>
+                            </div>
+                            <button onclick="openInquiryModal()" class="text-xs tracking-[0.2em] uppercase border-b border-charcoal pb-1 hover:opacity-70 transition-opacity">
+                                방문 예약 문의
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+    </div>
 
-    <!-- 7. 미니멀 다크 푸터 (Footer) -->
+    <!-- ========================================================================= -->
+    <!-- [상세 페이지 뷰] Drew Pritchard 스타일 전체 화면 상품 상세 + 멀티 사진 + 관련 소장품 -->
+    <!-- ========================================================================= -->
+    <div id="detail-view" class="hidden bg-cream min-h-screen">
+        <!-- 상단 돌아가기 바 -->
+        <div id="detail-back-bar" class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-8 pb-4">
+            <button onclick="showHomeView(false)" class="inline-flex items-center gap-2 text-xs tracking-[0.2em] uppercase text-muted hover:text-charcoal transition-colors">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>목록으로 돌아가기</span>
+            </button>
+        </div>
+
+        <!-- 1. 2단 상단 상세 섹션 -->
+        <section class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-4 pb-20 sm:pb-24">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+                
+                <!-- 좌측 컬럼: 메인 대형 사진 뷰어 + 좌우 화살표 (<, >) -->
+                <div class="lg:col-span-7">
+                    <div class="relative w-full aspect-[4/3] sm:aspect-[16/11] bg-sand overflow-hidden group">
+                        <img 
+                            id="detail-main-img" 
+                            src="" 
+                            alt="" 
+                            class="w-full h-full object-cover transition-opacity duration-300"
+                        >
+                        
+                        <!-- 좌우 이동 화살표 버튼 -->
+                        <button onclick="prevDetailImage()" class="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-cream/85 hover:bg-cream text-charcoal shadow-sm flex items-center justify-center transition-all opacity-90 sm:opacity-70 group-hover:opacity-100" aria-label="이전 사진">
+                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                        </button>
+                        <button onclick="nextDetailImage()" class="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-cream/85 hover:bg-cream text-charcoal shadow-sm flex items-center justify-center transition-all opacity-90 sm:opacity-70 group-hover:opacity-100" aria-label="다음 사진">
+                            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                        </button>
+
+                        <!-- 사진 순서 표시 배지 -->
+                        <div id="detail-photo-counter" class="absolute bottom-3.5 right-3.5 px-3 py-1 bg-black/55 text-cream text-[11px] tracking-widest rounded-sm">
+                            1 / 4
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 우측 컬럼: 제목, 설명, 스펙, 액션 버튼, 썸네일 행 -->
+                <div class="lg:col-span-5 flex flex-col">
+                    <p id="detail-meta" class="text-[11px] tracking-[0.28em] text-muted uppercase mb-2"></p>
+                    <h1 id="detail-title" class="font-serif text-3xl sm:text-4xl text-charcoal font-normal leading-tight mb-5"></h1>
+                    
+                    <p id="detail-desc" class="text-[14px] sm:text-[15px] text-charcoal/85 leading-relaxed font-light mb-7"></p>
+
+                    <!-- 구조화된 스펙 (Stock number, 시대/원산지, 크기, 보존 상태, 수량) -->
+                    <div class="space-y-2.5 text-[13px] border-t border-b border-borderline py-5 mb-6">
+                        <div class="grid grid-cols-3 gap-2">
+                            <span class="text-muted">재고 번호</span>
+                            <span id="detail-stock" class="col-span-2 text-charcoal font-normal"></span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <span class="text-muted">시대 / 원산지</span>
+                            <span id="detail-origin" class="col-span-2 text-charcoal font-normal"></span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <span class="text-muted">크기</span>
+                            <span id="detail-dimensions" class="col-span-2 text-charcoal font-normal"></span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <span class="text-muted">보존 상태</span>
+                            <span id="detail-condition" class="col-span-2 text-charcoal font-normal"></span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <span class="text-muted">수량</span>
+                            <span id="detail-qty" class="col-span-2 text-charcoal font-normal">1점 보유 (1 available)</span>
+                        </div>
+                    </div>
+
+                    <!-- 가격 표시 -->
+                    <div class="mb-6">
+                        <p id="detail-price" class="font-serif text-2xl text-charcoal"></p>
+                    </div>
+
+                    <!-- 액션 버튼 (Drew Pritchard 스타일: 검정 주 버튼 + 연한 보조 버튼 2개) -->
+                    <div id="detail-action-buttons" class="space-y-2.5 mb-7">
+                        <button onclick="inquireCurrentItem()" class="w-full py-3.5 bg-charcoal text-cream text-xs tracking-[0.25em] uppercase hover:bg-charcoal/85 transition-colors">
+                            문의하기 (Enquire)
+                        </button>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button id="save-item-btn" onclick="toggleSaveCurrentItem()" class="py-3 bg-[#E9E6E0] hover:bg-[#DFDBD2] text-charcoal text-xs tracking-wider transition-colors flex items-center justify-center gap-1.5">
+                                <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+                                <span id="save-item-btn-text">목록에 담기</span>
+                            </button>
+                            <button onclick="window.print()" class="py-3 bg-[#E9E6E0] hover:bg-[#DFDBD2] text-charcoal text-xs tracking-wider transition-colors flex items-center justify-center gap-1.5">
+                                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                <span>인쇄용 시트 보기</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 추가 구도 썸네일 갤러리 (클릭 시 메인 사진 변경) -->
+                    <div>
+                        <p class="text-[11px] tracking-[0.2em] text-muted uppercase mb-2.5">다른 구도 / 세부 사진</p>
+                        <div id="detail-thumbnails" class="grid grid-cols-4 sm:grid-cols-5 gap-2.5">
+                            <!-- JavaScript로 썸네일 버튼 렌더링 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 하단 Related products (관련 소장품) 섹션 -->
+        <section id="related-section" class="border-t border-borderline bg-cream">
+            <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-20">
+                <div class="flex items-end justify-between mb-8">
+                    <div>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-normal text-charcoal">Related products <span class="text-lg sm:text-xl text-muted font-light ml-1">관련 소장품</span></h2>
+                    </div>
+                    <button onclick="showHomeView(true)" class="text-xs tracking-[0.18em] uppercase text-muted hover:text-charcoal border-b border-transparent hover:border-charcoal pb-0.5 transition-all">
+                        전체 보기
+                    </button>
+                </div>
+
+                <!-- 4~6열 반응형 그리드 -->
+                <div id="related-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-5 gap-y-10">
+                    <!-- JavaScript로 현재 아이템을 제외한 소장품 렌더링 -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 미니멀 다크 푸터 (Footer) -->
     <footer class="bg-charcoal text-cream/90">
         <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-20">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 pb-14 border-b border-cream/15">
-                <!-- 브랜드 요약 -->
                 <div class="lg:col-span-5">
                     <h3 class="font-serif text-2xl tracking-[0.18em] text-cream mb-3">아카이브 컬렉션</h3>
                     <p class="text-xs tracking-[0.3em] text-cream/50 uppercase mb-6">Antique Gallery & Personal Archive</p>
@@ -251,7 +402,6 @@
                     </p>
                 </div>
 
-                <!-- 연락처 정보 -->
                 <div class="lg:col-span-4 space-y-3 text-sm font-light text-cream/75">
                     <p class="text-[11px] tracking-[0.25em] text-cream/45 uppercase mb-4">Contact</p>
                     <p>이메일: <a href="mailto:archive@example.com" class="hover:text-cream transition-colors">archive@example.com</a></p>
@@ -259,7 +409,6 @@
                     <p>Instagram: <a href="#" onclick="event.preventDefault(); showToast('인스타그램 주소는 수정 가이드를 통해 변경할 수 있습니다.');" class="hover:text-cream transition-colors">@archive_collection_kr</a></p>
                 </div>
 
-                <!-- 문의 / 뉴스레터 버튼 -->
                 <div class="lg:col-span-3 flex flex-col justify-between items-start lg:items-end">
                     <div class="w-full lg:text-right">
                         <p class="text-[11px] tracking-[0.25em] text-cream/45 uppercase mb-4">Inquiry</p>
@@ -276,51 +425,6 @@
             </div>
         </div>
     </footer>
-
-    <!-- 5. 소장품 상세 모달 (Item Detail Modal) -->
-    <div id="item-modal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4 sm:p-6">
-        <div class="modal-content relative w-full max-w-5xl max-h-[90vh] bg-cream overflow-y-auto shadow-2xl border border-borderline">
-            <button onclick="closeItemModal()" class="absolute top-4 right-4 z-10 p-2 bg-cream/90 hover:bg-charcoal hover:text-cream transition-colors" aria-label="닫기">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-            <div class="grid grid-cols-1 lg:grid-cols-12">
-                <!-- 상세 이미지 -->
-                <div class="lg:col-span-7 bg-sand aspect-[4/3] lg:aspect-auto lg:min-h-[540px] overflow-hidden">
-                    <img id="modal-img" src="" alt="" class="w-full h-full object-cover">
-                </div>
-                <!-- 상세 텍스트 -->
-                <div class="lg:col-span-5 p-7 sm:p-10 flex flex-col justify-between">
-                    <div>
-                        <p id="modal-meta" class="text-[11px] tracking-[0.25em] text-muted uppercase mb-2"></p>
-                        <h3 id="modal-title" class="font-serif text-2xl sm:text-3xl text-charcoal font-normal mb-4"></h3>
-                        <p id="modal-price" class="text-base font-medium text-charcoal pb-6 mb-6 border-b border-borderline"></p>
-                        <p id="modal-desc" class="text-sm text-charcoal/80 leading-relaxed font-light mb-8"></p>
-                        
-                        <div class="space-y-3 text-xs text-charcoal/80 border-t border-borderline pt-6">
-                            <div class="flex justify-between gap-4">
-                                <span class="text-muted tracking-wider uppercase">시대 / 원산지</span>
-                                <span id="modal-origin" class="text-right"></span>
-                            </div>
-                            <div class="flex justify-between gap-4">
-                                <span class="text-muted tracking-wider uppercase">크기 (Dimensions)</span>
-                                <span id="modal-dimensions" class="text-right"></span>
-                            </div>
-                            <div class="flex justify-between gap-4">
-                                <span class="text-muted tracking-wider uppercase">보존 상태</span>
-                                <span id="modal-condition" class="text-right"></span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="mt-10 pt-6">
-                        <button onclick="inquireCurrentItem()" class="w-full py-4 bg-charcoal text-cream text-xs tracking-[0.25em] uppercase hover:bg-charcoal/85 transition-colors">
-                            이 소장품 문의하기
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- 문의하기 모달 (Inquiry Modal) -->
     <div id="inquiry-modal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4">
@@ -354,6 +458,20 @@
         </div>
     </div>
 
+    <!-- 관심 목록(담은 소장품) 모달 -->
+    <div id="saved-modal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4">
+        <div class="modal-content relative w-full max-w-lg bg-cream p-7 sm:p-9 shadow-2xl border border-borderline max-h-[85vh] overflow-y-auto">
+            <button onclick="closeSavedModal()" class="absolute top-4 right-4 p-2 text-muted hover:text-charcoal transition-colors" aria-label="닫기">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <p class="text-[11px] tracking-[0.3em] text-muted uppercase mb-2">Selection</p>
+            <h3 class="font-serif text-2xl text-charcoal mb-5">관심 목록에 담은 소장품</h3>
+            <div id="saved-items-list" class="space-y-4">
+                <!-- JS 렌더링 -->
+            </div>
+        </div>
+    </div>
+
     <!-- 검색 모달 -->
     <div id="search-modal" class="modal-overlay fixed inset-0 z-50 flex items-start justify-center bg-black/50 backdrop-blur-xs pt-24 px-4">
         <div class="modal-content w-full max-w-2xl bg-cream p-6 sm:p-8 shadow-2xl border border-borderline">
@@ -375,7 +493,7 @@
     </div>
 
     <!-- 우측 하단 플로팅 '수정 가이드' 버튼 -->
-    <button onclick="openGuideModal()" class="fixed bottom-5 right-5 z-30 flex items-center gap-2 px-4 py-2.5 bg-charcoal text-cream text-xs tracking-wider shadow-lg hover:bg-charcoal/85 transition-all rounded-full">
+    <button id="guide-float-btn" onclick="openGuideModal()" class="fixed bottom-5 right-5 z-30 flex items-center gap-2 px-4 py-2.5 bg-charcoal text-cream text-xs tracking-wider shadow-lg hover:bg-charcoal/85 transition-all rounded-full">
         <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
         <span>수정 가이드</span>
     </button>
@@ -387,20 +505,25 @@
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
             <p class="text-[11px] tracking-[0.3em] text-muted uppercase mb-2">Customization Guide</p>
-            <h3 class="font-serif text-2xl text-charcoal mb-5">아버님만의 홈페이지로 바꾸는 법</h3>
+            <h3 class="font-serif text-2xl text-charcoal mb-5">여러 구도 사진 추가 & 수정 방법</h3>
             <div class="space-y-4 text-sm text-charcoal/80 leading-relaxed font-light">
-                <p>현재 페이지는 <strong class="font-medium text-charcoal">단일 HTML 파일</strong>로 제작되어 메모장이나 VS Code 등 어디서나 쉽게 수정할 수 있습니다.</p>
                 <div class="bg-sand p-4 border border-borderline space-y-2 text-xs">
-                    <p class="font-medium text-charcoal">1. 소장품 이름·사진·설명 바꾸기</p>
-                    <p>파일 하단의 <code class="bg-white px-1.5 py-0.5 border border-borderline">&lt;script&gt;</code> 안에서 <code class="bg-white px-1.5 py-0.5 border border-borderline">const antiqueItems = [ ... ]</code> 부분을 찾으세요. 각 항목의 <code>title</code>, <code>origin</code>, <code>price</code>, <code>description</code>, <code>image</code> 주소만 아버님의 실제 정보로 교체하시면 됩니다.</p>
+                    <p class="font-medium text-charcoal">1. 한 물건에 여러 구도 사진 넣기 (`images` 배열)</p>
+                    <p>파일 하단 <code class="bg-white px-1.5 py-0.5 border border-borderline">antiqueItems</code> 안에서 각 물건의 <code class="bg-white px-1.5 py-0.5 border border-borderline">images</code> 항목에 GitHub에 올린 사진 파일명을 쉼표로 구분해 여러 장 적으면 썸네일 갤러리가 자동으로 만들어집니다.</p>
+                    <pre class="bg-white p-2.5 border border-borderline overflow-x-auto text-[11px] leading-relaxed">images: [
+  'lamp-front.jpg',
+  'lamp-detail.jpg',
+  'lamp-side.jpg',
+  'lamp-bottom.jpg'
+],</pre>
                 </div>
                 <div class="bg-sand p-4 border border-borderline space-y-2 text-xs">
-                    <p class="font-medium text-charcoal">2. 갤러리 이름 및 연락처 변경</p>
-                    <p>Ctrl + F (맥은 Cmd + F)로 <code class="bg-white px-1.5 py-0.5 border border-borderline">아카이브 컬렉션</code> 또는 <code class="bg-white px-1.5 py-0.5 border border-borderline">archive@example.com</code>, <code class="bg-white px-1.5 py-0.5 border border-borderline">김 현 수</code>를 검색해 원하는 이름으로 바꾸세요.</p>
+                    <p class="font-medium text-charcoal">2. 재고 번호·시대·크기·보존 상태 변경</p>
+                    <p>각 항목의 <code class="bg-white px-1.5 py-0.5 border border-borderline">stockNumber</code>, <code class="bg-white px-1.5 py-0.5 border border-borderline">origin</code>, <code class="bg-white px-1.5 py-0.5 border border-borderline">dimensions</code>, <code class="bg-white px-1.5 py-0.5 border border-borderline">condition</code>, <code class="bg-white px-1.5 py-0.5 border border-borderline">price</code> 값을 원하는 텍스트로 고치시면 됩니다.</p>
                 </div>
                 <div class="bg-sand p-4 border border-borderline space-y-2 text-xs">
-                    <p class="font-medium text-charcoal">3. 실제 인터넷에 무료로 공개하기</p>
-                    <p>수정이 끝난 <code>index.html</code> 파일을 <strong>Netlify Drop</strong> 또는 <strong>GitHub Pages</strong>에 업로드하시면 나만의 주소(URL)가 생깁니다.</p>
+                    <p class="font-medium text-charcoal">3. 갤러리 이름 및 연락처 변경</p>
+                    <p>Ctrl + F로 <code class="bg-white px-1.5 py-0.5 border border-borderline">아카이브 컬렉션</code> 또는 <code class="bg-white px-1.5 py-0.5 border border-borderline">archive@example.com</code>을 검색해 아버님만의 정보로 바꾸세요.</p>
                 </div>
             </div>
             <button onclick="closeGuideModal()" class="w-full mt-7 py-3 bg-charcoal text-cream text-xs tracking-[0.2em] uppercase hover:bg-charcoal/85 transition-colors">
@@ -409,18 +532,19 @@
         </div>
     </div>
 
-    <!-- 알림 토스트 (alert 대체) -->
+    <!-- 알림 토스트 -->
     <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-6 py-3 bg-charcoal text-cream text-xs tracking-wider shadow-xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
     <!-- JavaScript 데이터 및 인터랙션 -->
     <script>
         /**
-         * [수정 포인트] 아래 배열의 내용을 아버님의 실제 소장품으로 교체하시면 됩니다.
-         * image: 외부 이미지 주소(URL) 또는 같은 폴더 내 사진 파일명 (예: './images/table.jpg')
+         * [수정 포인트] 아래 배열에서 각 소장품의 images 배열에 여러 장의 사진 주소를 넣으세요.
+         * GitHub에 사진을 직접 올린 경우: images: ['table1.jpg', 'table2.jpg', 'table3.jpg']
          */
         const antiqueItems = [
             {
                 id: 1,
+                stockNumber: "AC-21583",
                 title: "19세기 잉글리시 오크 다이닝 테이블",
                 category: "가구",
                 era: "1880년대",
@@ -428,11 +552,18 @@
                 price: "₩ 4,800,000",
                 dimensions: "W 210 × D 92 × H 76 cm",
                 condition: "상급 (자연스러운 세월의 파티나 유지)",
-                image: "picture1.png",
+                quantity: "1점 보유 (1 available)",
+                images: [
+                    "https://images.unsplash.com/photo-1577140917170-285929fb55b7?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1200&q=80"
+                ],
                 description: "영국 빅토리아 시대 후기에 제작된 묵직한 오크 원목 다이닝 테이블입니다. 140년의 시간이 쌓아 올린 깊은 나뭇결과 단단한 짜임새가 돋보이며, 6~8인이 여유롭게 둘러앉을 수 있는 이상적인 비례를 갖추고 있습니다."
             },
             {
                 id: 2,
+                stockNumber: "AC-21604",
                 title: "빈티지 브라스 플로어 램프",
                 category: "조명",
                 era: "1950년대",
@@ -440,11 +571,18 @@
                 price: "소장품 (문의)",
                 dimensions: "Ø 38 × H 162 cm",
                 condition: "최상급 (전선 복원 완료)",
-                image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=1000&q=80",
+                quantity: "1점 보유 (1 available)",
+                images: [
+                    "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1540932239986-30128078f3c5?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1565814329452-e1efa11c5b89?auto=format&fit=crop&w=1200&q=80"
+                ],
                 description: "황동(Brass) 특유의 은은하고 따뜻한 광택이 살아있는 프렌치 빈티지 플로어 램프입니다. 간결한 실루엣 덕분에 클래식한 공간은 물론 현대적인 미니멀 인테리어에도 완벽하게 어우러집니다."
             },
             {
                 id: 3,
+                stockNumber: "AC-21491",
                 title: "기계식 앤틱 체스 시계",
                 category: "시계",
                 era: "1930년대",
@@ -452,11 +590,18 @@
                 price: "₩ 1,250,000",
                 dimensions: "W 18 × D 6 × H 11 cm",
                 condition: "양호 (태엽 작동 정상)",
-                image: "https://images.unsplash.com/photo-1509048191080-d2984bad6ae5?auto=format&fit=crop&w=1000&q=80",
+                quantity: "1점 보유 (1 available)",
+                images: [
+                    "https://images.unsplash.com/photo-1509048191080-d2984bad6ae5?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1563861826100-9cb868fdbe1c?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1508962914676-134849a727f0?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&fit=crop&w=1200&q=80"
+                ],
                 description: "마호가니 케이스에 황동 다이얼을 결합한 독일제 수동 태엽 시계입니다. 정교한 기어 소리와 아날로그 바늘의 움직임이 서재나 응접실에 차분한 품격을 더해줍니다."
             },
             {
                 id: 4,
+                stockNumber: "AC-21712",
                 title: "앤틱 월넛 아포테커리 캐비닛",
                 category: "가구",
                 era: "1910년대",
@@ -464,11 +609,18 @@
                 price: "₩ 3,600,000",
                 dimensions: "W 115 × D 42 × H 148 cm",
                 condition: "상급",
-                image: "https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=1000&q=80",
+                quantity: "1점 보유 (1 available)",
+                images: [
+                    "https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1577140917170-285929fb55b7?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80"
+                ],
                 description: "벨기에의 오래된 약국에서 사용되던 월넛(호두나무) 서랍장입니다. 다수의 작은 서랍과 원래의 주철 손잡이가 그대로 보존되어 있어 수집품 보관 및 디스플레이용으로 훌륭합니다."
             },
             {
                 id: 5,
+                stockNumber: "AC-21805",
                 title: "프랑스산 청동 촛대 한 쌍",
                 category: "오브제",
                 era: "1890년대",
@@ -476,11 +628,18 @@
                 price: "₩ 890,000",
                 dimensions: "Ø 12 × H 29 cm",
                 condition: "상급 (원형 보존)",
-                image: "https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=1000&q=80",
+                quantity: "1세트 보유 (1 pair available)",
+                images: [
+                    "https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1612196808214-b8e1d6145a8c?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=1200&q=80"
+                ],
                 description: "벨 에포크 시대의 우아한 곡선미가 살아있는 브론즈 캔들스틱 한 쌍입니다. 촛농과 세월이 만들어낸 짙은 색감의 조화가 식탁이나 콘솔 위에서 깊은 존재감을 발휘합니다."
             },
             {
                 id: 6,
+                stockNumber: "AC-21849",
                 title: "고전 풍경 유화 작품",
                 category: "예술품",
                 era: "1920년대",
@@ -488,11 +647,18 @@
                 price: "소장품 (문의)",
                 dimensions: "W 78 × H 64 cm (액자 포함)",
                 condition: "상급 (오리지널 목재 프레임)",
-                image: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1000&q=80",
+                quantity: "1점 보유 (1 available)",
+                images: [
+                    "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80"
+                ],
                 description: "차분한 어스 톤과 섬세한 붓 터치로 늦가을의 정경을 담아낸 네덜란드 작가의 유화입니다. 당시 제작된 금장 목재 프레임과 함께 완벽한 조화를 이룹니다."
             },
             {
                 id: 7,
+                stockNumber: "AC-21902",
                 title: "에드워디안 레더 암체어",
                 category: "가구",
                 era: "1905년대",
@@ -500,11 +666,18 @@
                 price: "₩ 2,950,000",
                 dimensions: "W 72 × D 78 × H 86 cm",
                 condition: "상급 (천연 가죽 에이징)",
-                image: "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=1000&q=80",
+                quantity: "1점 보유 (1 available)",
+                images: [
+                    "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1577140917170-285929fb55b7?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=1200&q=80"
+                ],
                 description: "오랜 시간 길들여진 부드러운 가죽 질감이 매력적인 영국식 암체어입니다. 낮고 안정적인 착석감으로 독서나 휴식을 위한 공간의 포인트가 됩니다."
             },
             {
                 id: 8,
+                stockNumber: "AC-21944",
                 title: "세라믹 아틀리에 꽃병",
                 category: "오브제",
                 era: "1960년대",
@@ -512,11 +685,18 @@
                 price: "₩ 540,000",
                 dimensions: "Ø 19 × H 32 cm",
                 condition: "최상급",
-                image: "https://images.unsplash.com/photo-1612196808214-b8e1d6145a8c?auto=format&fit=crop&w=1000&q=80",
+                quantity: "1점 보유 (1 available)",
+                images: [
+                    "https://images.unsplash.com/photo-1612196808214-b8e1d6145a8c?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1200&q=80"
+                ],
                 description: "수작업으로 빚어낸 이탈리아 빈티지 세라믹 화병입니다. 매트한 질감과 절제된 곡선이 특징으로, 마른 가지나 들꽃 한 송이만 꽂아도 완성도 높은 연출이 가능합니다."
             },
             {
                 id: 9,
+                stockNumber: "AC-22018",
                 title: "빈티지 오팔린 유리 펜던트 조명",
                 category: "조명",
                 era: "1940년대",
@@ -524,7 +704,13 @@
                 price: "₩ 1,100,000",
                 dimensions: "Ø 34 × H 24 cm",
                 condition: "최상급 (리와이어링 완료)",
-                image: "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=1000&q=80",
+                quantity: "1점 보유 (1 available)",
+                images: [
+                    "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1540932239986-30128078f3c5?auto=format&fit=crop&w=1200&q=80",
+                    "https://images.unsplash.com/photo-1565814329452-e1efa11c5b89?auto=format&fit=crop&w=1200&q=80"
+                ],
                 description: "우윳빛 오팔린 유리를 통해 빛을 부드럽게 확산시키는 북유럽 빈티지 펜던트입니다. 눈부심 없이 포근한 분위기를 만들어 다이닝 테이블 위 조명으로 추천합니다."
             }
         ];
@@ -532,6 +718,8 @@
         let currentCategory = '전체';
         let currentSearchQuery = '';
         let selectedItem = null;
+        let currentImageIndex = 0;
+        let savedItemIds = new Set();
 
         // 페이지 로드 시 초기화
         window.onload = function () {
@@ -542,7 +730,7 @@
             setupMobileMenu();
         };
 
-        // 갤러리 카드 렌더링
+        // 메인 갤러리 카드 렌더링
         function renderGallery() {
             const grid = document.getElementById('gallery-grid');
             const emptyState = document.getElementById('empty-state');
@@ -567,30 +755,208 @@
 
             emptyState.classList.add('hidden');
             grid.innerHTML = filtered.map(item => `
-                <article onclick="openItemModal(${item.id})" class="gallery-card group cursor-pointer flex flex-col">
-                    <div class="w-full aspect-[4/5] bg-sand overflow-hidden mb-4">
+                <article onclick="openDetailView(${item.id})" class="gallery-card group cursor-pointer flex flex-col">
+                    <div class="w-full aspect-[4/3] bg-sand overflow-hidden mb-3.5">
                         <img 
-                            src="${item.image}" 
-                            onerror="this.src='https://placehold.co/800x1000/E5E2DC/1A1A1A?text=ANTIQUE'"
+                            src="${item.images[0]}" 
+                            onerror="this.src='https://placehold.co/800x600/E5E2DC/1A1A1A?text=ANTIQUE'"
                             alt="${item.title}" 
                             class="gallery-card-img w-full h-full object-cover"
                             loading="lazy"
                         >
                     </div>
-                    <div class="flex flex-col space-y-1">
-                        <div class="flex items-center justify-between text-[11px] tracking-[0.2em] text-muted uppercase">
-                            <span>${item.category} · ${item.era}</span>
-                            <span>${item.origin.split(' ')[0]}</span>
-                        </div>
-                        <h3 class="font-serif text-lg sm:text-[19px] text-charcoal group-hover:opacity-70 transition-opacity leading-snug pt-0.5">
+                    <div class="flex flex-col items-center text-center space-y-1">
+                        <h3 class="font-serif text-lg sm:text-[19px] text-charcoal group-hover:opacity-70 transition-opacity leading-snug">
                             ${item.title}
                         </h3>
-                        <p class="text-[13px] text-charcoal/80 font-normal pt-0.5">
+                        <p class="text-[13px] text-muted font-normal">
                             ${item.price}
                         </p>
                     </div>
                 </article>
             `).join('');
+        }
+
+        // 전체 화면 상세 페이지 열기 (Drew Pritchard 스타일)
+        function openDetailView(id) {
+            selectedItem = antiqueItems.find(item => item.id === id);
+            if (!selectedItem) return;
+
+            currentImageIndex = 0;
+
+            // 뷰 전환
+            document.getElementById('main-view').classList.add('hidden');
+            document.getElementById('detail-view').classList.remove('hidden');
+
+            // 텍스트 정보 채우기
+            document.getElementById('detail-meta').textContent = `${selectedItem.category} · ${selectedItem.era}`;
+            document.getElementById('detail-title').textContent = selectedItem.title;
+            document.getElementById('detail-desc').textContent = selectedItem.description;
+            document.getElementById('detail-stock').textContent = selectedItem.stockNumber;
+            document.getElementById('detail-origin').textContent = `${selectedItem.era} / ${selectedItem.origin}`;
+            document.getElementById('detail-dimensions').textContent = selectedItem.dimensions;
+            document.getElementById('detail-condition').textContent = selectedItem.condition;
+            document.getElementById('detail-qty').textContent = selectedItem.quantity;
+            document.getElementById('detail-price').textContent = selectedItem.price;
+
+            updateSaveButtonState();
+            renderDetailImages();
+            renderRelatedProducts(selectedItem.id);
+
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 메인 사진 및 썸네일 렌더링
+        function renderDetailImages() {
+            if (!selectedItem) return;
+            const images = selectedItem.images;
+            const mainImg = document.getElementById('detail-main-img');
+            
+            mainImg.style.opacity = '0.4';
+            setTimeout(() => {
+                mainImg.src = images[currentImageIndex];
+                mainImg.alt = `${selectedItem.title} - 사진 ${currentImageIndex + 1}`;
+                mainImg.onerror = function() {
+                    this.src = 'https://placehold.co/1000x750/E5E2DC/1A1A1A?text=ANTIQUE';
+                };
+                mainImg.style.opacity = '1';
+            }, 90);
+
+            document.getElementById('detail-photo-counter').textContent = `${currentImageIndex + 1} / ${images.length}`;
+
+            const thumbContainer = document.getElementById('detail-thumbnails');
+            thumbContainer.innerHTML = images.map((imgUrl, idx) => `
+                <button 
+                    onclick="selectDetailImage(${idx})" 
+                    class="thumb-btn ${idx === currentImageIndex ? 'active' : ''} aspect-square bg-sand overflow-hidden p-0.5 focus:outline-none"
+                    aria-label="사진 ${idx + 1} 보기"
+                >
+                    <img src="${imgUrl}" onerror="this.src='https://placehold.co/200x200/E5E2DC/1A1A1A?text=${idx + 1}'" alt="" class="w-full h-full object-cover">
+                </button>
+            `).join('');
+        }
+
+        function selectDetailImage(index) {
+            currentImageIndex = index;
+            renderDetailImages();
+        }
+
+        function nextDetailImage() {
+            if (!selectedItem) return;
+            currentImageIndex = (currentImageIndex + 1) % selectedItem.images.length;
+            renderDetailImages();
+        }
+
+        function prevDetailImage() {
+            if (!selectedItem) return;
+            currentImageIndex = (currentImageIndex - 1 + selectedItem.images.length) % selectedItem.images.length;
+            renderDetailImages();
+        }
+
+        // 하단 관련 소장품 (Related products) 렌더링
+        function renderRelatedProducts(currentId) {
+            const relatedGrid = document.getElementById('related-grid');
+            const others = antiqueItems.filter(item => item.id !== currentId);
+
+            relatedGrid.innerHTML = others.map(item => `
+                <article onclick="openDetailView(${item.id})" class="gallery-card group cursor-pointer flex flex-col">
+                    <div class="w-full aspect-[4/3] bg-sand overflow-hidden mb-2.5">
+                        <img 
+                            src="${item.images[0]}" 
+                            onerror="this.src='https://placehold.co/600x450/E5E2DC/1A1A1A?text=ANTIQUE'"
+                            alt="${item.title}" 
+                            class="gallery-card-img w-full h-full object-cover"
+                            loading="lazy"
+                        >
+                    </div>
+                    <div class="text-center space-y-0.5">
+                        <h3 class="font-serif text-[14px] text-charcoal group-hover:opacity-70 transition-opacity leading-snug line-clamp-2">
+                            ${item.title}
+                        </h3>
+                        <p class="text-[12px] text-muted font-normal">
+                            ${item.price}
+                        </p>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // 홈(목록) 뷰로 돌아가기
+        function showHomeView(scrollToTop = false) {
+            document.getElementById('detail-view').classList.add('hidden');
+            document.getElementById('main-view').classList.remove('hidden');
+            if (scrollToTop) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function navigateToSection(sectionId, category) {
+            showHomeView(false);
+            if (category) setFilter(category);
+            setTimeout(() => {
+                const el = document.getElementById(sectionId);
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }, 50);
+        }
+
+        // 관심 목록 담기 토글
+        function toggleSaveCurrentItem() {
+            if (!selectedItem) return;
+            if (savedItemIds.has(selectedItem.id)) {
+                savedItemIds.delete(selectedItem.id);
+                showToast('관심 목록에서 제외되었습니다.');
+            } else {
+                savedItemIds.add(selectedItem.id);
+                showToast('관심 목록에 담았습니다.');
+            }
+            updateSaveButtonState();
+            updateSavedBadge();
+        }
+
+        function updateSaveButtonState() {
+            const btnText = document.getElementById('save-item-btn-text');
+            if (selectedItem && savedItemIds.has(selectedItem.id)) {
+                btnText.textContent = '담기 완료';
+            } else {
+                btnText.textContent = '목록에 담기';
+            }
+        }
+
+        function updateSavedBadge() {
+            const badge = document.getElementById('saved-count-badge');
+            if (savedItemIds.size > 0) {
+                badge.textContent = savedItemIds.size;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function openSavedModal() {
+            const listEl = document.getElementById('saved-items-list');
+            if (savedItemIds.size === 0) {
+                listEl.innerHTML = '<p class="text-sm text-muted py-6 text-center">아직 관심 목록에 담은 소장품이 없습니다.</p>';
+            } else {
+                const savedItems = antiqueItems.filter(i => savedItemIds.has(i.id));
+                listEl.innerHTML = savedItems.map(item => `
+                    <div class="flex items-center gap-4 border-b border-borderline pb-3">
+                        <img src="${item.images[0]}" onclick="closeSavedModal(); openDetailView(${item.id});" class="w-16 h-12 object-cover bg-sand cursor-pointer">
+                        <div class="flex-1 min-w-0">
+                            <p onclick="closeSavedModal(); openDetailView(${item.id});" class="font-serif text-sm text-charcoal truncate cursor-pointer hover:underline">${item.title}</p>
+                            <p class="text-xs text-muted">${item.price}</p>
+                        </div>
+                        <button onclick="savedItemIds.delete(${item.id}); updateSavedBadge(); updateSaveButtonState(); openSavedModal();" class="text-xs text-muted hover:text-charcoal">삭제</button>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('saved-modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSavedModal() {
+            document.getElementById('saved-modal').classList.remove('active');
+            document.body.style.overflow = '';
         }
 
         // 필터 버튼 이벤트 연결
@@ -620,11 +986,12 @@
             renderGallery();
         }
 
-        // 검색 모달 및 입력
+        // 검색
         function setupSearchInput() {
             const input = document.getElementById('search-input');
             input.addEventListener('input', (e) => {
                 currentSearchQuery = e.target.value;
+                showHomeView(false);
                 renderGallery();
             });
             input.addEventListener('keydown', (e) => {
@@ -639,12 +1006,13 @@
             document.getElementById('search-input').value = keyword;
             currentSearchQuery = keyword;
             currentCategory = '전체';
+            showHomeView(false);
             renderGallery();
             closeSearchModal();
             document.getElementById('collection').scrollIntoView({ behavior: 'smooth' });
         }
 
-        // 모바일 메뉴 토글
+        // 모바일 메뉴
         function setupMobileMenu() {
             document.getElementById('mobile-menu-btn').addEventListener('click', toggleMobileMenu);
         }
@@ -652,37 +1020,12 @@
             document.getElementById('mobile-menu').classList.toggle('hidden');
         }
 
-        // 상세 모달 제어
-        function openItemModal(id) {
-            selectedItem = antiqueItems.find(item => item.id === id);
-            if (!selectedItem) return;
-
-            document.getElementById('modal-img').src = selectedItem.image;
-            document.getElementById('modal-img').alt = selectedItem.title;
-            document.getElementById('modal-meta').textContent = `${selectedItem.category} · ${selectedItem.era}`;
-            document.getElementById('modal-title').textContent = selectedItem.title;
-            document.getElementById('modal-price').textContent = selectedItem.price;
-            document.getElementById('modal-desc').textContent = selectedItem.description;
-            document.getElementById('modal-origin').textContent = `${selectedItem.era} / ${selectedItem.origin}`;
-            document.getElementById('modal-dimensions').textContent = selectedItem.dimensions;
-            document.getElementById('modal-condition').textContent = selectedItem.condition;
-
-            document.getElementById('item-modal').classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeItemModal() {
-            document.getElementById('item-modal').classList.remove('active');
-            document.body.style.overflow = '';
-        }
-
+        // 문의 모달 제어
         function inquireCurrentItem() {
-            const title = selectedItem ? selectedItem.title : '';
-            closeItemModal();
+            const title = selectedItem ? `${selectedItem.title} (${selectedItem.stockNumber})` : '';
             openInquiryModal(title);
         }
 
-        // 문의 모달 제어
         function openInquiryModal(subjectText = '') {
             if (subjectText) {
                 document.getElementById('inquiry-subject').value = subjectText;
@@ -731,7 +1074,7 @@
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
                 toast.classList.add('opacity-0', 'pointer-events-none');
-            }, 3200);
+            }, 3000);
         }
 
         // 배경 클릭 및 ESC 키로 모달 닫기
@@ -748,6 +1091,11 @@
             if (e.key === 'Escape') {
                 document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
                 document.body.style.overflow = '';
+            }
+            // 상세 페이지에서 좌우 방향키로 사진 전환
+            if (!document.getElementById('detail-view').classList.contains('hidden')) {
+                if (e.key === 'ArrowRight') nextDetailImage();
+                if (e.key === 'ArrowLeft') prevDetailImage();
             }
         });
     </script>
