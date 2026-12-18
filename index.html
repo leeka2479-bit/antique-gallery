@@ -458,6 +458,10 @@
                         <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
                         <span>공유</span>
                     </button>
+                    <button onclick="requestDeletePost(activePostId)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#8B3A3A]/35 text-xs text-[#7A2E2E] hover:bg-[#7A2E2E] hover:text-alabaster transition-colors">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span>삭제</span>
+                    </button>
                 </div>
             </div>
 
@@ -616,6 +620,21 @@
 
     <!-- 토스트 알림 -->
     <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-6 py-3 bg-espresso text-alabaster text-xs tracking-wider shadow-xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+    <!-- 삭제 확인 커스텀 모달 -->
+    <div id="delete-confirm-modal" class="modal-overlay fixed inset-0 z-[60] flex items-center justify-center bg-black/55 backdrop-blur-sm p-4">
+        <div class="modal-content relative w-full max-w-sm bg-alabaster p-7 shadow-2xl border border-borderline text-center">
+            <div class="w-11 h-11 rounded-full bg-[#7A2E2E]/10 text-[#7A2E2E] flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="trash-2" class="w-5 h-5"></i>
+            </div>
+            <h3 id="delete-modal-title" class="font-serif text-xl text-espresso mb-2">삭제 확인</h3>
+            <p id="delete-modal-desc" class="text-xs text-muted leading-relaxed mb-6">이 항목을 삭제하시겠습니까? 삭제된 내용은 복구할 수 없습니다.</p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="closeModal('delete-confirm-modal')" class="py-2.5 border border-borderline text-xs tracking-wider text-espresso hover:bg-alabasterDark transition-colors">취소</button>
+                <button onclick="executePendingDelete()" class="py-2.5 bg-[#7A2E2E] text-alabaster text-xs tracking-wider hover:bg-[#5E2222] transition-colors">삭제하기</button>
+            </div>
+        </div>
+    </div>
 
     <!-- ========================================================== -->
     <!-- JavaScript 데이터 및 상태 관리 -->
@@ -1142,8 +1161,25 @@
 
         // 저널(커뮤니티) 렌더링
         function renderJournalGrid() {
-            document.getElementById('journal-grid').innerHTML = journalPosts.map(post => `
-                <article onclick="openArticle('${post.id}')" class="gallery-card group cursor-pointer flex flex-col text-center">
+            const grid = document.getElementById('journal-grid');
+            if (journalPosts.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-16 text-center border border-dashed border-borderline bg-alabaster/60">
+                        <p class="font-serif text-xl text-muted mb-4">등록된 게시글이 없습니다. 첫 번째 이야기를 작성해 보세요.</p>
+                        <button onclick="openNewPostModal()" class="inline-flex items-center gap-2 px-6 py-2.5 bg-espresso text-alabaster text-xs tracking-[0.2em] uppercase hover:bg-olive transition-colors">
+                            <i data-lucide="pen-line" class="w-3.5 h-3.5"></i>
+                            <span>+ 새 글 작성하기</span>
+                        </button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+            grid.innerHTML = journalPosts.map(post => `
+                <article onclick="openArticle('${post.id}')" class="gallery-card group relative cursor-pointer flex flex-col text-center">
+                    <button onclick="event.stopPropagation(); requestDeletePost('${post.id}')" title="게시글 삭제" aria-label="게시글 삭제" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-alabaster/90 text-[#7A2E2E] border border-borderline shadow-sm opacity-0 group-hover:opacity-100 hover:bg-[#7A2E2E] hover:text-alabaster flex items-center justify-center transition-all duration-200">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
                     <div class="w-full aspect-[3/4] bg-alabasterDark overflow-hidden mb-4">
                         <img src="${post.image}" onerror="this.src='https://placehold.co/600x800/ECE7DC/231F1D?text=JOURNAL'" alt="${post.title}" class="card-zoom-img w-full h-full object-cover">
                     </div>
@@ -1152,36 +1188,65 @@
                     <span class="mt-auto text-xs underline underline-offset-4 text-espresso">Read more</span>
                 </article>
             `).join('');
+            lucide.createIcons();
+        }
+            list.innerHTML = post.comments.map((c, idx) => `
+                <div class="border-b border-borderline pb-4">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-medium text-espresso">${escapeHtml(c.author)}</span>
+                        <div class="flex items-center gap-3">
+                            <span class="text-[11px] text-muted">${c.date}</span>
+                            <button onclick="requestDeleteComment(${idx})" class="text-[11px] text-[#7A2E2E]/80 hover:text-[#7A2E2E] hover:underline underline-offset-2 transition-colors">삭제</button>
+                        </div>
+                    </div>
+                    <p class="text-sm text-espresso/85 font-light leading-relaxed">${escapeHtml(c.text)}</p>
+                </div>
+            `).join('');
         }
 
-        function openArticle(postId) {
-            const post = journalPosts.find(p => p.id === postId);
-            if (!post) return;
-            activePostId = postId;
+        // 삭제 확인 상태 관리
+        let pendingDelete = null;
 
-            document.getElementById('article-title').textContent = post.title;
-            document.getElementById('article-subtitle').textContent = post.subtitle;
-            document.getElementById('article-author').textContent = post.author;
-            document.getElementById('article-avatar').textContent = post.author.charAt(0).toUpperCase();
-            document.getElementById('article-date').textContent = post.date;
-            document.getElementById('article-cover').src = post.image;
-            document.getElementById('article-body').textContent = post.content;
-            document.getElementById('article-like-count').textContent = post.likes;
-            document.getElementById('article-like-btn').classList.toggle('bg-espresso', !!post.liked);
-            document.getElementById('article-like-btn').classList.toggle('text-alabaster', !!post.liked);
-
-            renderComments(post);
-            showView('article', true);
+        function requestDeletePost(postId) {
+            if (!postId) return;
+            pendingDelete = { type: 'post', postId };
+            document.getElementById('delete-modal-title').textContent = '게시글 삭제';
+            document.getElementById('delete-modal-desc').textContent = '이 게시글을 삭제하시겠습니까? 삭제된 글과 댓글은 복구할 수 없습니다.';
+            openModal('delete-confirm-modal');
             lucide.createIcons();
         }
 
-        function toggleArticleLike() {
-            const post = journalPosts.find(p => p.id === activePostId);
-            if (!post) return;
-            post.liked = !post.liked;
-            post.likes += post.liked ? 1 : -1;
-            savePosts();
-            openArticle(activePostId);
+        function requestDeleteComment(commentIndex) {
+            pendingDelete = { type: 'comment', postId: activePostId, commentIndex };
+            document.getElementById('delete-modal-title').textContent = '댓글 삭제';
+            document.getElementById('delete-modal-desc').textContent = '이 댓글을 삭제하시겠습니까?';
+            openModal('delete-confirm-modal');
+            lucide.createIcons();
+        }
+
+        function executePendingDelete() {
+            if (!pendingDelete) return;
+            if (pendingDelete.type === 'post') {
+                journalPosts = journalPosts.filter(p => p.id !== pendingDelete.postId);
+                savePosts();
+                renderJournalGrid();
+                if (currentView === 'article' && activePostId === pendingDelete.postId) {
+                    activePostId = null;
+                    showView('home', false);
+                    setTimeout(() => scrollToSection('journal-section'), 50);
+                }
+                showToast('게시글이 삭제되었습니다.');
+            } else if (pendingDelete.type === 'comment') {
+                const post = journalPosts.find(p => p.id === pendingDelete.postId);
+                if (post) {
+                    post.comments.splice(pendingDelete.commentIndex, 1);
+                    savePosts();
+                    renderComments(post);
+                    showToast('댓글이 삭제되었습니다.');
+                }
+            }
+            pendingDelete = null;
+            closeModal('delete-confirm-modal');
         }
 
         function renderComments(post) {
