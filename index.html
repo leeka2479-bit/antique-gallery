@@ -1047,7 +1047,15 @@ const indexCategories = [
             setTimeout(() => scrollToSection('catalogue-section'), 40);
         }
 
-        // 2열 카탈로그 렌더링
+const categoryGroups = {
+            "PAINTINGS": ["Oil Painting", "Print", "Watercolor"],
+            "SCULPTURES": ["Wood Sculpture", "Metal Sculpture", "Stone Sculpture", "Glass Sculpture"],
+            "CRAFTS": ["Woodcraft", "Metalcraft", "Textile Craft"],
+            "CLOCKS & WATCHES": ["Wind-up Table Clock", "Wall Clock", "Wristwatch"],
+            "VINTAGE OBJECTS": ["Toys", "Lighting", "Figurines"]
+        };
+
+        // 2열 카탈로그 렌더링 (대분류·소분류 모두 필터 지원)
         function renderCatalogue() {
             const grid = document.getElementById('catalogue-grid');
             const empty = document.getElementById('catalogue-empty');
@@ -1055,14 +1063,19 @@ const indexCategories = [
             const countEl = document.getElementById('catalogue-count');
 
             const filtered = antiqueItems.filter(item => {
+                const subList = categoryGroups[currentCategory] || [];
                 const matchCat =
                     currentCategory === 'All' ||
                     (currentCategory === 'New Arrivals' && item.isNew) ||
-                    item.category === currentCategory;
+                    item.category === currentCategory ||
+                    item.subCategory === currentCategory ||
+                    subList.includes(item.category) ||
+                    subList.includes(item.subCategory);
                 const q = currentSearch.trim().toLowerCase();
                 const matchSearch = !q ||
                     item.title.toLowerCase().includes(q) ||
-                    item.category.toLowerCase().includes(q) ||
+                    (item.category || '').toLowerCase().includes(q) ||
+                    (item.subCategory || '').toLowerCase().includes(q) ||
                     item.origin.toLowerCase().includes(q) ||
                     item.description.toLowerCase().includes(q);
                 return matchCat && matchSearch;
@@ -1090,11 +1103,16 @@ const indexCategories = [
             `).join('');
         }
 
-        // 중앙 카테고리 인덱스 (위첨자 개수)
+        // 중앙 카테고리 인덱스 (대분류별 총 개수 표시)
         function renderCategoryIndex() {
             const container = document.getElementById('category-index-list');
             container.innerHTML = indexCategories.map(cat => {
-                const cnt = antiqueItems.filter(i => i.category === cat).length;
+                const subList = categoryGroups[cat] || [];
+                const cnt = antiqueItems.filter(i =>
+                    i.category === cat ||
+                    subList.includes(i.category) ||
+                    subList.includes(i.subCategory)
+                ).length;
                 return `
                     <button onclick="navigateToCatalogue('${cat}')" class="cat-index-btn uppercase leading-tight">
                         ${cat}<sup class="text-xs sm:text-sm font-sans text-olive/80 ml-1">${cnt}</sup>
@@ -1102,7 +1120,7 @@ const indexCategories = [
                 `;
             }).join('');
         }
-
+        
         // 상세 페이지 열기
         function openDetailView(id) {
             selectedItem = antiqueItems.find(i => i.id === id);
