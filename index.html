@@ -1103,7 +1103,7 @@
             lucide.createIcons();
         }
 
-        function renderDetailGallery() {
+      function renderDetailGallery() {
             if (!selectedItem) return;
             const imgs = selectedItem.images;
             const main = document.getElementById('detail-main-img');
@@ -1140,16 +1140,24 @@
             `).join('');
         }
 
-        // 저널(커뮤니티) 렌더링
+        // 저널(커뮤니티) 렌더링 - 게시글 삭제 버튼 포함
         function renderJournalGrid() {
-            document.getElementById('journal-grid').innerHTML = journalPosts.map(post => `
+            const grid = document.getElementById('journal-grid');
+            if (journalPosts.length === 0) {
+                grid.innerHTML = '<p class="col-span-full text-center text-sm text-muted py-12">등록된 게시글이 없습니다. 새 글 작성하기를 눌러보세요.</p>';
+                return;
+            }
+            grid.innerHTML = journalPosts.map(post => `
                 <article onclick="openArticle('${post.id}')" class="gallery-card group cursor-pointer flex flex-col text-center">
                     <div class="w-full aspect-[3/4] bg-alabasterDark overflow-hidden mb-4">
                         <img src="${post.image}" onerror="this.src='https://placehold.co/600x800/ECE7DC/231F1D?text=JOURNAL'" alt="${post.title}" class="card-zoom-img w-full h-full object-cover">
                     </div>
                     <h3 class="font-serif italic text-xl text-espresso group-hover:text-olive transition-colors mb-1.5">${post.title}</h3>
                     <p class="font-serif italic text-xs text-muted line-clamp-2 mb-3 px-2">${post.subtitle}</p>
-                    <span class="mt-auto text-xs underline underline-offset-4 text-espresso">Read more</span>
+                    <div class="mt-auto flex items-center justify-center gap-4 text-xs">
+                        <span class="underline underline-offset-4 text-espresso">Read more</span>
+                        <button type="button" onclick="event.stopPropagation(); deletePost('${post.id}');" class="text-[#7A2E2E] hover:underline">삭제</button>
+                    </div>
                 </article>
             `).join('');
         }
@@ -1184,23 +1192,54 @@
             openArticle(activePostId);
         }
 
+        // 댓글 렌더링 - 댓글 삭제 버튼 포함
         function renderComments(post) {
-            document.getElementById('article-comment-count').textContent = post.comments.length;
-            document.getElementById('article-comment-count-top').textContent = post.comments.length;
+            const comments = Array.isArray(post.comments) ? post.comments : [];
+            document.getElementById('article-comment-count').textContent = comments.length;
+            document.getElementById('article-comment-count-top').textContent = comments.length;
             const list = document.getElementById('comments-list');
-            if (post.comments.length === 0) {
+            if (!list) return;
+            if (comments.length === 0) {
                 list.innerHTML = '<p class="text-sm text-muted py-4">첫 번째 댓글을 남겨보세요.</p>';
                 return;
             }
-            list.innerHTML = post.comments.map(c => `
+            list.innerHTML = comments.map((c, idx) => `
                 <div class="border-b border-borderline pb-4">
                     <div class="flex items-center justify-between mb-1.5">
                         <span class="text-xs font-medium text-espresso">${escapeHtml(c.author)}</span>
-                        <span class="text-[11px] text-muted">${c.date}</span>
+                        <div class="flex items-center gap-3 text-[11px]">
+                            <span class="text-muted">${c.date}</span>
+                            <button type="button" onclick="deleteComment(${idx})" class="text-[#7A2E2E] hover:underline">삭제</button>
+                        </div>
                     </div>
                     <p class="text-sm text-espresso/85 font-light leading-relaxed">${escapeHtml(c.text)}</p>
                 </div>
             `).join('');
+        }
+
+        // 게시글 삭제 함수
+        function deletePost(postId) {
+            if (!confirm('이 게시글과 댓글을 모두 삭제할까요?')) return;
+            journalPosts = journalPosts.filter(p => p.id !== postId);
+            savePosts();
+            renderJournalGrid();
+            if (activePostId === postId) {
+                activePostId = null;
+                showView('home', true);
+            }
+            showToast('게시글이 삭제되었습니다.');
+        }
+
+        // 댓글 삭제 함수
+        function deleteComment(commentIdx) {
+            if (!activePostId) return;
+            const post = journalPosts.find(p => p.id === activePostId);
+            if (!post || !Array.isArray(post.comments)) return;
+            if (!confirm('이 댓글을 삭제할까요?')) return;
+            post.comments.splice(commentIdx, 1);
+            savePosts();
+            renderComments(post);
+            showToast('댓글이 삭제되었습니다.');
         }
 
         function submitComment(e) {
@@ -1336,4 +1375,4 @@
         });
     </script>
 </body>
-</html>
+</html>  
