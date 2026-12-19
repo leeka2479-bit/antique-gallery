@@ -155,30 +155,50 @@
                         <button onclick="navigateToCatalogue('All')" class="header-muted inline-flex items-center gap-1 hover:underline underline-offset-4 transition-colors">
                             <span>Catalogue</span>
                         </button>
-                        <!-- 3열 메가 드롭다운 패널 -->
-                        <div class="mega-dropdown absolute right-[-140px] top-[72px] w-[620px] bg-alabaster text-espresso border border-borderline shadow-xl p-8">
-                            <div class="grid grid-cols-3 gap-x-8 gap-y-3 text-[13px] tracking-wide font-serif">
-                                <div class="space-y-2.5">
-                                    <button onclick="navigateToCatalogue('New Arrivals')" class="block text-left underline underline-offset-4 hover:text-olive">New Arrivals</button>
-                                    <button onclick="navigateToCatalogue('All')" class="block text-left hover:text-olive">All items (전체)</button>
-                                    <button onclick="navigateToCatalogue('Seating')" class="block text-left hover:text-olive">Seating (의자/소파)</button>
-                                    <button onclick="navigateToCatalogue('Lighting')" class="block text-left hover:text-olive">Lighting (조명)</button>
-                                    <button onclick="navigateToCatalogue('Cabinets & Storage')" class="block text-left hover:text-olive">Cabinets & Storage</button>
+<!-- 아빠의 5대 분류 메가 드롭다운 패널 -->
+                        <div class="mega-dropdown absolute right-[-140px] top-[72px] w-[720px] bg-alabaster text-espresso border border-borderline shadow-xl p-8">
+                            <div class="grid grid-cols-3 gap-x-8 gap-y-6 text-[13px] tracking-wide font-serif">
+                                <!-- 1. PAINTINGS -->
+                                <div class="space-y-1.5">
+                                    <button onclick="navigateToCatalogue('PAINTINGS')" class="block text-left font-medium text-espresso underline underline-offset-4 hover:text-olive">1. PAINTINGS (그림)</button>
+                                    <button onclick="navigateToCatalogue('Oil Painting')" class="block text-left text-xs font-sans text-muted hover:text-espresso pl-2">· Oil Painting (유화)</button>
+                                    <button onclick="navigateToCatalogue('Print')" class="block text-left text-xs font-sans text-muted hover:text-espresso pl-2">· Print (판화)</button>
+                                    <button onclick="navigateToCatalogue('Watercolor')" class="block text-left text-xs font-sans text-muted hover:text-espresso pl-2">· Watercolor (수채화)</button>
                                 </div>
-                                <div class="space-y-2.5">
-                                    <button onclick="navigateToCatalogue('Tables')" class="block text-left hover:text-olive">Tables (테이블)</button>
-                                    <button onclick="navigateToCatalogue('Garden')" class="block text-left hover:text-olive">Garden (가든 오브제)</button>
-                                    <button onclick="navigateToCatalogue('Works of Art')" class="block text-left hover:text-olive">Works of Art (예술품)</button>
-                                    <button onclick="navigateToCatalogue('Decorative')" class="block text-left hover:text-olive">Decorative (장식)</button>
-                                    <button onclick="navigateToCatalogue('Mirrors')" class="block text-left hover:text-olive">Mirrors (거울)</button>
+                                <!-- 2. SCULPTURES -->
+                                <div class="space-y-1.5">
+                                    <button onclick="navigateToCatalogue('SCULPTURES')" class="block text-left font-medium text-espresso underline underline-offset-4 hover:text-olive">2. SCULPTURES (조각품)</button>
+                                    <button onclick="navigateToCatalogue('Wood Sculpture')" class="block text-left text-xs font-sans text-muted hover:text-espresso pl-2">· Wood Sculpture (목조각)</button>
+                                    <button onclick="navigateToCatalogue('Metal Sculpture')" class="block text-left text-xs font-sans text-muted hover:text-espresso pl-2">· Metal Sculpture (철조각)</button>
+                                    <button onclick="navigateToCatalogue('Stone Sculpture')" class="block text-left text-xs font-sans text-muted hover:text-espresso pl-2">· Stone Sculpture (돌조각)</button>
+                                    <button onclick="navigateToCatalogue('Glass Sculpture')" class="block text-left text-xs font-sans text-muted hover:text-espresso pl-2">· Glass Sculpture (유리조각)</button>
                                 </div>
-                                <div class="space-y-2.5">
-                                    <button onclick="navigateToCatalogue('Carpets')" class="block text-left hover:text-olive">Carpets (러그/카펫)</button>
-                                    <button onclick="navigateToCatalogue('Textiles')" class="block text-left hover:text-olive">Textiles (패브릭)</button>
-                                    <button onclick="navigateToCatalogue('Architectural')" class="block text-left hover:text-olive">Architectural (건축 장식)</button>
-                                    <div class="pt-3 mt-3 border-t border-borderline">
-                                        <button onclick="showView('journal', true)" class="block text-left text-xs font-sans tracking-[0.15em] uppercase text-olive hover:text-espresso">Collector's Journal →</button>
-                                    </div>
+                                <!-- 3. CRAFTS -->
+                                <div class="space-y-1.5">
+                                    <button onclick="navigateToCatalogue('CRAFTS')" class="block text-left font-medium text-espresso underline underline-offset-4 hover:text-olive">3. CRAFTS (공예품)</button>
+                                    <button onclick="navigateToCatalogue('Woodcraft')" class="block text-left text-xs font-sans text-muted hover:text-espresso pl-2">· Woodcraft (목공예)</button>
+                                    <button onclick="navigateToCatalogue('Metalcraft')" class="block text-left text-xs font-sans text-muted hover:text-espresso pl-2">· Metalcraft (금속공예)</button>
+                                    <button onclick="navigateToCatalogue('Textile Craft')" class="block text-left text-xs font-sans text-muted hover:text-espresso pl-2">· Textile Craft (섬유공예)</button>
+                                </div>
+                                <!-- 4. CLOCKS & WATCHES -->
+                                <div class="space-y-1.5">
+                                    <button onclick="navigateToCatalogue('CLOCKS & WATCHES')" class="block text-left font-medium text-espresso underline underline-offset-4 hover:text-olive">4. CLOCKS & WATCHES (시계)</button>
+                                    <button onclick="navigateToCatalogue('Wind-up Table Clock')" class="block text-left text-xs font-sans text-muted hover:text-espresso pl-2">· Wind-up Table Clock (탁상태엽시계)</button>
+                                    <button onclick="navigateToCatalogue('Wall Clock')" class="block text-left text-xs font-sans text-muted hover:text-espresso pl-2">· Wall Clock (벽시계)</button>
+                                    <button onclick="navigateToCatalogue('Wristwatch')" class="block text-left text-xs font-sans text-muted hover:text-espresso pl-2">· Wristwatch (손목시계)</button>
+                                </div>
+                                <!-- 5. VINTAGE OBJECTS -->
+                                <div class="space-y-1.5">
+                                    <button onclick="navigateToCatalogue('VINTAGE OBJECTS')" class="block text-left font-medium text-espresso underline underline-offset-4 hover:text-olive">5. VINTAGE OBJECTS</button>
+                                    <button onclick="navigateToCatalogue('Toys')" class="block text-left text-xs font-sans text-muted hover:text-espresso pl-2">· Toys (장난감)</button>
+                                    <button onclick="navigateToCatalogue('Lighting')" class="block text-left text-xs font-sans text-muted hover:text-espresso pl-2">· Lighting (조명)</button>
+                                    <button onclick="navigateToCatalogue('Figurines')" class="block text-left text-xs font-sans text-muted hover:text-espresso pl-2">· Figurines (피규어)</button>
+                                </div>
+                                <!-- 전체 보기 & 저널 링크 -->
+                                <div class="space-y-2 border-l border-borderline pl-6 flex flex-col justify-center">
+                                    <button onclick="navigateToCatalogue('New Arrivals')" class="block text-left text-xs font-sans tracking-[0.15em] uppercase text-espresso hover:text-olive">New Arrivals →</button>
+                                    <button onclick="navigateToCatalogue('All')" class="block text-left text-xs font-sans tracking-[0.15em] uppercase text-espresso hover:text-olive">All Items (전체) →</button>
+                                    <button onclick="scrollToSection('journal-section')" class="block text-left text-xs font-sans tracking-[0.15em] uppercase text-olive hover:text-espresso pt-2 border-t border-borderline">Collector's Journal →</button>
                                 </div>
                             </div>
                         </div>
